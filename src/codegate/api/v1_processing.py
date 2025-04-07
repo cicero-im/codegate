@@ -5,7 +5,6 @@ from collections import defaultdict
 from typing import AsyncGenerator, Dict, List, Optional, Tuple
 
 import cachetools.func
-import requests
 import structlog
 
 from codegate.api import v1_models
@@ -21,6 +20,7 @@ from codegate.api.v1_models import (
 )
 from codegate.db.connection import alert_queue
 from codegate.db.models import Alert, GetPromptWithOutputsRow, TokenUsage
+from security import safe_requests
 
 logger = structlog.get_logger("codegate")
 
@@ -37,7 +37,7 @@ SYSTEM_PROMPTS = [
 def fetch_latest_version() -> str:
     url = "https://api.github.com/repos/stacklok/codegate/releases/latest"
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-    response = requests.get(url, headers=headers, timeout=5)
+    response = safe_requests.get(url, headers=headers, timeout=5)
     response.raise_for_status()
     data = response.json()
     return data.get("tag_name", "unknown")
